@@ -1,5 +1,7 @@
 import streamlit as st
 import pandas as pd
+import json
+import os
 from datetime import datetime, date, timedelta
 
 # ---------------------------------------------------------
@@ -12,7 +14,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling for clean enterprise look
 st.markdown("""
 <style>
     .metric-card {
@@ -73,70 +74,127 @@ ISSUE_DIAGNOSTICS = {
 }
 
 # ---------------------------------------------------------
-# State Initialization (Mock Data & Persistence)
+# Persistent Data Helper Functions
 # ---------------------------------------------------------
+DATA_DIR = "app_data"
+os.makedirs(DATA_DIR, exist_ok=True)
+
+def save_all_data():
+    st.session_state.staff_df.to_csv(os.path.join(DATA_DIR, "staff.csv"), index=False)
+    st.session_state.tasks_df.to_csv(os.path.join(DATA_DIR, "tasks.csv"), index=False)
+    st.session_state.machines_df.to_csv(os.path.join(DATA_DIR, "machines.csv"), index=False)
+    st.session_state.stock_df.to_csv(os.path.join(DATA_DIR, "stock.csv"), index=False)
+    st.session_state.transactions_df.to_csv(os.path.join(DATA_DIR, "transactions.csv"), index=False)
+    
+    with open(os.path.join(DATA_DIR, "payroll.json"), "w") as f:
+        json.dump(st.session_state.payroll_adjustments, f)
+        
+    fin_to_save = dict(st.session_state.finances)
+    fin_to_save["monthly_history"] = fin_to_save["monthly_history"].to_dict(orient="records")
+    with open(os.path.join(DATA_DIR, "finances.json"), "w") as f:
+        json.dump(fin_to_save, f)
+
 def init_session_state():
+    # Staff Roster
+    staff_path = os.path.join(DATA_DIR, "staff.csv")
     if "staff_df" not in st.session_state:
-        st.session_state.staff_df = pd.DataFrame([
-            {"ID": "EMP-001", "Name": "Aarav Sharma", "Role": "Production Supervisor", "Department": "Manufacturing", "Contact": "+91-9876543210", "Base_Pay": 45000, "Status": "Active"},
-            {"ID": "EMP-002", "Name": "Priya Nair", "Role": "Quality Engineer", "Department": "Quality Assurance", "Contact": "+91-9876543211", "Base_Pay": 38000, "Status": "Active"},
-            {"ID": "EMP-003", "Name": "Rohan Gupta", "Role": "Machine Operator", "Department": "Assembly", "Contact": "+91-9876543212", "Base_Pay": 24000, "Status": "Active"},
-            {"ID": "EMP-004", "Name": "Kavita Rao", "Role": "Inventory Coordinator", "Department": "Logistics", "Contact": "+91-9876543213", "Base_Pay": 28000, "Status": "On Leave"}
-        ])
-
-    if "tasks_df" not in st.session_state:
-        st.session_state.tasks_df = pd.DataFrame([
-            {"Task_ID": "TSK-101", "Task_Name": "CNC Batch Calibration", "Assigned_To": "Rohan Gupta", "Department": "Assembly", "Priority": "High", "Deadline": date(2026, 9, 5), "Station": "CNC Milling 4-Axis", "Status": "In Progress"},
-            {"Task_ID": "TSK-102", "Task_Name": "Batch Quality Clearance", "Assigned_To": "Priya Nair", "Department": "Quality Assurance", "Priority": "Urgent", "Deadline": date(2026, 9, 2), "Station": "Inspection Unit A", "Status": "Pending"},
-            {"Task_ID": "TSK-103", "Task_Name": "Hydraulic Oil Replacement", "Assigned_To": "Aarav Sharma", "Department": "Manufacturing", "Priority": "Medium", "Deadline": date(2026, 9, 10), "Station": "Hydraulic Press 50T", "Status": "Completed"}
-        ])
-
-    if "payroll_adjustments" not in st.session_state:
-        st.session_state.payroll_adjustments = {
-            "EMP-001": {"Bonus": 3000, "Deductions": 1500},
-            "EMP-002": {"Bonus": 2000, "Deductions": 1000},
-            "EMP-003": {"Bonus": 1500, "Deductions": 500},
-            "EMP-004": {"Bonus": 0, "Deductions": 0}
-        }
-
-    if "finances" not in st.session_state:
-        st.session_state.finances = {
-            "total_investment": 12500000.0,
-            "gross_revenue": 3450000.0,
-            "utility_costs": 180000.0,
-            "raw_material_expenses": 1100000.0,
-            "machinery_expenses": 320000.0,
-            "other_overhead": 95000.0,
-            "monthly_history": pd.DataFrame([
-                {"Month": "Apr 2026", "Revenue": 2800000, "Expenses": 2100000, "Profit": 700000},
-                {"Month": "May 2026", "Revenue": 3100000, "Expenses": 2250000, "Profit": 850000},
-                {"Month": "Jun 2026", "Revenue": 2950000, "Expenses": 2400000, "Profit": 550000},
-                {"Month": "Jul 2026", "Revenue": 3600000, "Expenses": 2500000, "Profit": 1100000},
-                {"Month": "Aug 2026", "Revenue": 3450000, "Expenses": 2350000, "Profit": 1100000}
+        if os.path.exists(staff_path):
+            st.session_state.staff_df = pd.read_csv(staff_path)
+        else:
+            st.session_state.staff_df = pd.DataFrame([
+                {"ID": "EMP-001", "Name": "Aarav Sharma", "Role": "Production Supervisor", "Department": "Manufacturing", "Contact": "+91-9876543210", "Base_Pay": 45000, "Status": "Active"},
+                {"ID": "EMP-002", "Name": "Priya Nair", "Role": "Quality Engineer", "Department": "Quality Assurance", "Contact": "+91-9876543211", "Base_Pay": 38000, "Status": "Active"},
+                {"ID": "EMP-003", "Name": "Rohan Gupta", "Role": "Machine Operator", "Department": "Assembly", "Contact": "+91-9876543212", "Base_Pay": 24000, "Status": "Active"},
+                {"ID": "EMP-004", "Name": "Kavita Rao", "Role": "Inventory Coordinator", "Department": "Logistics", "Contact": "+91-9876543213", "Base_Pay": 28000, "Status": "On Leave"}
             ])
-        }
 
+    # Tasks
+    tasks_path = os.path.join(DATA_DIR, "tasks.csv")
+    if "tasks_df" not in st.session_state:
+        if os.path.exists(tasks_path):
+            st.session_state.tasks_df = pd.read_csv(tasks_path)
+        else:
+            st.session_state.tasks_df = pd.DataFrame([
+                {"Task_ID": "TSK-101", "Task_Name": "CNC Batch Calibration", "Assigned_To": "Rohan Gupta", "Department": "Assembly", "Priority": "High", "Deadline": "2026-09-05", "Station": "CNC Milling 4-Axis", "Status": "In Progress"},
+                {"Task_ID": "TSK-102", "Task_Name": "Batch Quality Clearance", "Assigned_To": "Priya Nair", "Department": "Quality Assurance", "Priority": "Urgent", "Deadline": "2026-09-02", "Station": "Inspection Unit A", "Status": "Pending"},
+                {"Task_ID": "TSK-103", "Task_Name": "Hydraulic Oil Replacement", "Assigned_To": "Aarav Sharma", "Department": "Manufacturing", "Priority": "Medium", "Deadline": "2026-09-10", "Station": "Hydraulic Press 50T", "Status": "Completed"}
+            ])
+
+    # Payroll Adjustments
+    payroll_path = os.path.join(DATA_DIR, "payroll.json")
+    if "payroll_adjustments" not in st.session_state:
+        if os.path.exists(payroll_path):
+            with open(payroll_path, "r") as f:
+                st.session_state.payroll_adjustments = json.load(f)
+        else:
+            st.session_state.payroll_adjustments = {
+                "EMP-001": {"Bonus": 3000, "Deductions": 1500},
+                "EMP-002": {"Bonus": 2000, "Deductions": 1000},
+                "EMP-003": {"Bonus": 1500, "Deductions": 500},
+                "EMP-004": {"Bonus": 0, "Deductions": 0}
+            }
+
+    # Finances
+    finances_path = os.path.join(DATA_DIR, "finances.json")
+    if "finances" not in st.session_state:
+        if os.path.exists(finances_path):
+            with open(finances_path, "r") as f:
+                loaded_fin = json.load(f)
+                loaded_fin["monthly_history"] = pd.DataFrame(loaded_fin["monthly_history"])
+                st.session_state.finances = loaded_fin
+        else:
+            st.session_state.finances = {
+                "total_investment": 12500000.0,
+                "gross_revenue": 3450000.0,
+                "utility_costs": 180000.0,
+                "raw_material_expenses": 1100000.0,
+                "machinery_expenses": 320000.0,
+                "other_overhead": 95000.0,
+                "monthly_history": pd.DataFrame([
+                    {"Month": "Apr 2026", "Revenue": 2800000, "Expenses": 2100000, "Profit": 700000},
+                    {"Month": "May 2026", "Revenue": 3100000, "Expenses": 2250000, "Profit": 850000},
+                    {"Month": "Jun 2026", "Revenue": 2950000, "Expenses": 2400000, "Profit": 550000},
+                    {"Month": "Jul 2026", "Revenue": 3600000, "Expenses": 2500000, "Profit": 1100000},
+                    {"Month": "Aug 2026", "Revenue": 3450000, "Expenses": 2350000, "Profit": 1100000}
+                ])
+            }
+
+    # Machinery
+    mach_path = os.path.join(DATA_DIR, "machines.csv")
     if "machines_df" not in st.session_state:
-        st.session_state.machines_df = pd.DataFrame([
-            {"Machine_ID": "MCH-01", "Name": "CNC Milling 4-Axis", "Category": "Machining", "Condition": "New", "Purchase_Date": date(2025, 4, 15), "Life_Expectancy_Yrs": 10, "Warranty_Expiry": date(2027, 4, 15), "Status": "Operational", "Next_Maintenance": date(2026, 11, 10), "Utilization_Pct": 88, "Recent_Issue": "None"},
-            {"Machine_ID": "MCH-02", "Name": "Hydraulic Press 50T", "Category": "Forming", "Condition": "Old/Refurbished", "Purchase_Date": date(2020, 2, 10), "Life_Expectancy_Yrs": 12, "Warranty_Expiry": date(2023, 2, 10), "Status": "Needs Repair", "Next_Maintenance": date(2026, 9, 1), "Utilization_Pct": 42, "Recent_Issue": "Hydraulic Pressure Loss"},
-            {"Machine_ID": "MCH-03", "Name": "Laser Cutter 2KW", "Category": "Cutting", "Condition": "New", "Purchase_Date": date(2024, 8, 20), "Life_Expectancy_Yrs": 8, "Warranty_Expiry": date(2026, 8, 20), "Status": "Critical Failure", "Next_Maintenance": date(2026, 8, 30), "Utilization_Pct": 15, "Recent_Issue": "Motor Overheating / Burnout Risk"},
-            {"Machine_ID": "MCH-04", "Name": "Packaging Machine Auto", "Category": "Packaging", "Condition": "New", "Purchase_Date": date(2025, 1, 10), "Life_Expectancy_Yrs": 6, "Warranty_Expiry": date(2028, 1, 10), "Status": "Operational", "Next_Maintenance": date(2026, 12, 15), "Utilization_Pct": 76, "Recent_Issue": "None"}
-        ])
+        if os.path.exists(mach_path):
+            st.session_state.machines_df = pd.read_csv(mach_path)
+        else:
+            st.session_state.machines_df = pd.DataFrame([
+                {"Machine_ID": "MCH-01", "Name": "CNC Milling 4-Axis", "Category": "Machining", "Condition": "New", "Purchase_Date": "2025-04-15", "Life_Expectancy_Yrs": 10, "Warranty_Expiry": "2027-04-15", "Status": "Operational", "Next_Maintenance": "2026-11-10", "Utilization_Pct": 88, "Recent_Issue": "None"},
+                {"Machine_ID": "MCH-02", "Name": "Hydraulic Press 50T", "Category": "Forming", "Condition": "Old/Refurbished", "Purchase_Date": "2020-02-10", "Life_Expectancy_Yrs": 12, "Warranty_Expiry": "2023-02-10", "Status": "Needs Repair", "Next_Maintenance": "2026-09-01", "Utilization_Pct": 42, "Recent_Issue": "Hydraulic Pressure Loss"},
+                {"Machine_ID": "MCH-03", "Name": "Laser Cutter 2KW", "Category": "Cutting", "Condition": "New", "Purchase_Date": "2024-08-20", "Life_Expectancy_Yrs": 8, "Warranty_Expiry": "2026-08-20", "Status": "Critical Failure", "Next_Maintenance": "2026-08-30", "Utilization_Pct": 15, "Recent_Issue": "Motor Overheating / Burnout Risk"},
+                {"Machine_ID": "MCH-04", "Name": "Packaging Machine Auto", "Category": "Packaging", "Condition": "New", "Purchase_Date": "2025-01-10", "Life_Expectancy_Yrs": 6, "Warranty_Expiry": "2028-01-10", "Status": "Operational", "Next_Maintenance": "2026-12-15", "Utilization_Pct": 76, "Recent_Issue": "None"}
+            ])
 
+    # Stock
+    stock_path = os.path.join(DATA_DIR, "stock.csv")
     if "stock_df" not in st.session_state:
-        st.session_state.stock_df = pd.DataFrame([
-            {"Item_ID": "RAW-ST-01", "Item_Name": "Stainless Steel Rods 20mm", "Category": "Raw Material", "Quantity": 240, "Unit": "kg", "Min_Alert_Level": 300, "Unit_Cost": 450.0},
-            {"Item_ID": "RAW-AL-02", "Item_Name": "Aluminum Sheet 2mm", "Category": "Raw Material", "Quantity": 650, "Unit": "sq.m", "Min_Alert_Level": 200, "Unit_Cost": 820.0},
-            {"Item_ID": "WIP-GR-05", "Item_Name": "Pre-Machined Flanges", "Category": "In-Progress Goods", "Quantity": 110, "Unit": "pcs", "Min_Alert_Level": 150, "Unit_Cost": 1200.0},
-            {"Item_ID": "FGD-VL-99", "Item_Name": "Precision Ball Valve 2in", "Category": "Finished Goods", "Quantity": 45, "Unit": "units", "Min_Alert_Level": 50, "Unit_Cost": 3500.0}
-        ])
+        if os.path.exists(stock_path):
+            st.session_state.stock_df = pd.read_csv(stock_path)
+        else:
+            st.session_state.stock_df = pd.DataFrame([
+                {"Item_ID": "RAW-ST-01", "Item_Name": "Stainless Steel Rods 20mm", "Category": "Raw Material", "Quantity": 240, "Unit": "kg", "Min_Alert_Level": 300, "Unit_Cost": 450.0},
+                {"Item_ID": "RAW-AL-02", "Item_Name": "Aluminum Sheet 2mm", "Category": "Raw Material", "Quantity": 650, "Unit": "sq.m", "Min_Alert_Level": 200, "Unit_Cost": 820.0},
+                {"Item_ID": "WIP-GR-05", "Item_Name": "Pre-Machined Flanges", "Category": "In-Progress Goods", "Quantity": 110, "Unit": "pcs", "Min_Alert_Level": 150, "Unit_Cost": 1200.0},
+                {"Item_ID": "FGD-VL-99", "Item_Name": "Precision Ball Valve 2in", "Category": "Finished Goods", "Quantity": 45, "Unit": "units", "Min_Alert_Level": 50, "Unit_Cost": 3500.0}
+            ])
 
+    # Transactions
+    txn_path = os.path.join(DATA_DIR, "transactions.csv")
     if "transactions_df" not in st.session_state:
-        st.session_state.transactions_df = pd.DataFrame([
-            {"Timestamp": "2026-08-20 09:30", "Item_ID": "RAW-ST-01", "Type": "INWARD (Stock Received)", "Quantity": 100, "Notes": "Vendor Batch #771"},
-            {"Timestamp": "2026-08-22 14:15", "Item_ID": "FGD-VL-99", "Type": "OUTWARD (Stock Dispatched)", "Quantity": 20, "Notes": "Order #PO-9844"}
-        ])
+        if os.path.exists(txn_path):
+            st.session_state.transactions_df = pd.read_csv(txn_path)
+        else:
+            st.session_state.transactions_df = pd.DataFrame([
+                {"Timestamp": "2026-08-20 09:30", "Item_ID": "RAW-ST-01", "Type": "INWARD (Stock Received)", "Quantity": 100, "Notes": "Vendor Batch #771"},
+                {"Timestamp": "2026-08-22 14:15", "Item_ID": "FGD-VL-99", "Type": "OUTWARD (Stock Dispatched)", "Quantity": 20, "Notes": "Order #PO-9844"}
+            ])
 
 init_session_state()
 
@@ -207,6 +265,7 @@ if nav_choice == "👥 Staff & Task Allocation":
                     new_row = {"ID": new_id, "Name": name.strip(), "Role": role, "Department": dept, "Contact": contact, "Base_Pay": pay, "Status": status}
                     st.session_state.staff_df = pd.concat([st.session_state.staff_df, pd.DataFrame([new_row])], ignore_index=True)
                     st.session_state.payroll_adjustments[new_id] = {"Bonus": 0, "Deductions": 0}
+                    save_all_data()
                     st.success(f"Successfully added '{name}' (ID: {new_id})!")
                     st.rerun()
 
@@ -231,6 +290,7 @@ if nav_choice == "👥 Staff & Task Allocation":
                     st.session_state.staff_df = st.session_state.staff_df[st.session_state.staff_df["ID"] != selected_emp_id].reset_index(drop=True)
                     st.session_state.payroll_adjustments.pop(selected_emp_id, None)
                     st.session_state.tasks_df.loc[st.session_state.tasks_df["Assigned_To"] == selected_name, "Assigned_To"] = "Unassigned"
+                    save_all_data()
                     st.success(f"Employee {selected_name} removed successfully.")
                     st.rerun()
                 else:
@@ -260,10 +320,11 @@ if nav_choice == "👥 Staff & Task Allocation":
                     new_task_id = f"TSK-{len(st.session_state.tasks_df)+101}"
                     new_t = {
                         "Task_ID": new_task_id, "Task_Name": t_name, "Assigned_To": t_staff,
-                        "Department": t_dept, "Priority": t_prio, "Deadline": t_date,
+                        "Department": t_dept, "Priority": t_prio, "Deadline": str(t_date),
                         "Station": t_machine, "Status": t_stat
                     }
                     st.session_state.tasks_df = pd.concat([st.session_state.tasks_df, pd.DataFrame([new_t])], ignore_index=True)
+                    save_all_data()
                     st.success(f"Task {new_task_id} assigned to {t_staff}!")
                     st.rerun()
                     
@@ -303,7 +364,6 @@ elif nav_choice == "💰 Financials & Salary Roll-up":
     net_profit = fin["gross_revenue"] - monthly_running_expenses
     profit_margin = (net_profit / fin["gross_revenue"] * 100) if fin["gross_revenue"] > 0 else 0
     
-    # KPI Row
     k1, k2, k3, k4, k5 = st.columns(5)
     k1.metric("Total Investment", f"₹{fin['total_investment']:,.0f}", help="Total capital invested in this business")
     k2.metric("Gross Revenue", f"₹{fin['gross_revenue']:,.0f}", help="Total monthly sales before expenses")
@@ -352,6 +412,7 @@ elif nav_choice == "💰 Financials & Salary Roll-up":
                     
                     if st.form_submit_button("Update Salary Calculation"):
                         st.session_state.payroll_adjustments[emp_id] = {"Bonus": new_b, "Deductions": new_d}
+                        save_all_data()
                         st.success(f"Salary updated for {sel_emp}!")
                         st.rerun()
 
@@ -388,6 +449,7 @@ elif nav_choice == "💰 Financials & Salary Roll-up":
                     "raw_material_expenses": new_mat, "machinery_expenses": new_mach,
                     "utility_costs": new_util, "other_overhead": new_over
                 })
+                save_all_data()
                 st.success("Financial figures updated successfully!")
                 st.rerun()
 
@@ -423,7 +485,7 @@ elif nav_choice == "⚙️ Machinery Health & Diagnostics":
         elif filter_type == "Old / Refurbished Only":
             view_df = view_df[view_df["Condition"] == "Old/Refurbished"]
             
-        view_df["Warranty_Status"] = view_df["Warranty_Expiry"].apply(lambda d: "🟢 Active" if d >= date.today() else "🔴 Expired")
+        view_df["Warranty_Status"] = view_df["Warranty_Expiry"].apply(lambda d: "🟢 Active" if str(d) >= str(date.today()) else "🔴 Expired")
         st.dataframe(view_df, use_container_width=True, hide_index=True)
 
     with tab_diag:
@@ -442,6 +504,7 @@ elif nav_choice == "⚙️ Machinery Health & Diagnostics":
                 idx = m_df[m_df["Name"] == target_machine].index[0]
                 st.session_state.machines_df.at[idx, "Status"] = diag_data["severity"]
                 st.session_state.machines_df.at[idx, "Recent_Issue"] = selected_issue
+                save_all_data()
                 st.warning(f"Status for '{target_machine}' updated to **{diag_data['severity']}** with issue: {selected_issue}")
                 st.rerun()
                 
@@ -470,11 +533,12 @@ elif nav_choice == "⚙️ Machinery Health & Diagnostics":
                     new_mid = f"MCH-{len(m_df)+1:02d}"
                     new_m_obj = {
                         "Machine_ID": new_mid, "Name": m_title.strip(), "Category": m_cat,
-                        "Condition": m_cond, "Purchase_Date": m_pdate, "Life_Expectancy_Yrs": m_life,
-                        "Warranty_Expiry": m_warr, "Status": m_status, "Next_Maintenance": m_serv,
+                        "Condition": m_cond, "Purchase_Date": str(m_pdate), "Life_Expectancy_Yrs": m_life,
+                        "Warranty_Expiry": str(m_warr), "Status": m_status, "Next_Maintenance": str(m_serv),
                         "Utilization_Pct": 75, "Recent_Issue": "None"
                     }
                     st.session_state.machines_df = pd.concat([st.session_state.machines_df, pd.DataFrame([new_m_obj])], ignore_index=True)
+                    save_all_data()
                     st.success(f"Added {m_title} ({new_mid}) to fleet!")
                     st.rerun()
 
@@ -496,7 +560,6 @@ elif nav_choice == "📦 Stock & Inventory Tracker":
     
     st.divider()
     
-    # Proactive Low Stock Warning
     if not low_stock.empty:
         for _, it in low_stock.iterrows():
             st.error(f"⚠️ **LOW STOCK WARNING:** `{it['Item_Name']}` [Item ID: `{it['Item_ID']}`] has only `{it['Quantity']} {it['Unit']}` left (Minimum Alert Threshold: `{it['Min_Alert_Level']} {it['Unit']}`). Please reorder soon!")
@@ -540,6 +603,7 @@ elif nav_choice == "📦 Stock & Inventory Tracker":
                         "Notes": notes
                     }
                     st.session_state.transactions_df = pd.concat([pd.DataFrame([new_txn]), st.session_state.transactions_df], ignore_index=True)
+                    save_all_data()
                     st.success(f"Successfully recorded movement for {item_choice}!")
                     st.rerun()
                     
@@ -569,5 +633,6 @@ elif nav_choice == "📦 Stock & Inventory Tracker":
                         "Unit_Cost": cost
                     }
                     st.session_state.stock_df = pd.concat([st.session_state.stock_df, pd.DataFrame([new_inv_obj])], ignore_index=True)
+                    save_all_data()
                     st.success(f"Item '{name}' added to inventory!")
                     st.rerun()
