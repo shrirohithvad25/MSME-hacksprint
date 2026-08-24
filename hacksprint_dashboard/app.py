@@ -1,16 +1,5 @@
-import subprocess
-import sys
-
-# Auto-install plotly if Streamlit Cloud missed it
-try:
-    import plotly.express as px
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "plotly"])
-    import plotly.express as px
-
 import streamlit as st
 import pandas as pd
-import plotly.graph_objects as go
 from datetime import datetime, date, timedelta
 
 # ---------------------------------------------------------
@@ -231,7 +220,6 @@ if nav_choice == "👥 Staff & Task Allocation":
             selected_emp_id = staff_options[selected_staff_label]
             selected_name = st.session_state.staff_df[st.session_state.staff_df["ID"] == selected_emp_id]["Name"].values[0]
             
-            # Check tasks assigned to this user
             assigned_tasks = st.session_state.tasks_df[st.session_state.tasks_df["Assigned_To"] == selected_name]
             if not assigned_tasks.empty:
                 st.warning(f"⚠️ **Notice:** This employee currently has **{len(assigned_tasks)} task(s)** assigned. Deleting them will automatically reassign those tasks to 'Unassigned'.")
@@ -240,11 +228,8 @@ if nav_choice == "👥 Staff & Task Allocation":
             
             if st.button("🗑️ Permanently Delete Employee", type="primary"):
                 if confirm_delete:
-                    # 1. Remove from staff_df
                     st.session_state.staff_df = st.session_state.staff_df[st.session_state.staff_df["ID"] != selected_emp_id].reset_index(drop=True)
-                    # 2. Clean payroll override
                     st.session_state.payroll_adjustments.pop(selected_emp_id, None)
-                    # 3. Safely update tasks
                     st.session_state.tasks_df.loc[st.session_state.tasks_df["Assigned_To"] == selected_name, "Assigned_To"] = "Unassigned"
                     st.success(f"Employee {selected_name} removed successfully.")
                     st.rerun()
@@ -290,13 +275,15 @@ if nav_choice == "👥 Staff & Task Allocation":
         st.subheader("Workload & Operations Distribution")
         c_ch1, c_ch2 = st.columns(2)
         
-        task_grp = st.session_state.tasks_df.groupby("Assigned_To").size().reset_index(name="Count")
-        fig_w = px.bar(task_grp, x="Assigned_To", y="Count", title="Tasks Allocated Per Worker", color="Assigned_To", text="Count")
-        c_ch1.plotly_chart(fig_w, use_container_width=True)
-        
-        prio_grp = st.session_state.tasks_df.groupby("Priority").size().reset_index(name="Count")
-        fig_p = px.pie(prio_grp, names="Priority", values="Count", title="Task Distribution by Priority", hole=0.4)
-        c_ch2.plotly_chart(fig_p, use_container_width=True)
+        with c_ch1:
+            st.markdown("**Tasks Allocated Per Worker**")
+            task_grp = st.session_state.tasks_df.groupby("Assigned_To").size()
+            st.bar_chart(task_grp)
+            
+        with c_ch2:
+            st.markdown("**Task Distribution by Priority**")
+            prio_grp = st.session_state.tasks_df.groupby("Priority").size()
+            st.bar_chart(prio_grp)
 
 # ---------------------------------------------------------
 # MODULE 2: Financials & Salary Roll-up
@@ -304,7 +291,6 @@ if nav_choice == "👥 Staff & Task Allocation":
 elif nav_choice == "💰 Financials & Salary Roll-up":
     st.header("💰 Company Finances & Monthly Salary Disbursal")
     
-    # Calculate live salary roll-up from staff roster
     total_payroll = 0.0
     for _, row in st.session_state.staff_df.iterrows():
         emp_id = row["ID"]
@@ -372,24 +358,18 @@ elif nav_choice == "💰 Financials & Salary Roll-up":
     with tab_analytics:
         f1, f2 = st.columns(2)
         
-        # Trend chart
-        fig_trend = go.Figure()
-        fig_trend.add_trace(go.Scatter(x=fin["monthly_history"]["Month"], y=fin["monthly_history"]["Revenue"], mode='lines+markers', name='Revenue', line=dict(color='#2563eb', width=2)))
-        fig_trend.add_trace(go.Scatter(x=fin["monthly_history"]["Month"], y=fin["monthly_history"]["Expenses"], mode='lines+markers', name='Expenses', line=dict(color='#dc2626', width=2)))
-        fig_trend.add_trace(go.Bar(x=fin["monthly_history"]["Month"], y=fin["monthly_history"]["Profit"], name='Net Profit', marker_color='#16a34a', opacity=0.4))
-        fig_trend.update_layout(title="Monthly Financial History (Revenue vs Expenses vs Profit)", barmode='group')
-        f1.plotly_chart(fig_trend, use_container_width=True)
+        with f1:
+            st.markdown("**Monthly Revenue vs Expenses vs Profit**")
+            chart_hist = fin["monthly_history"].set_index("Month")[["Revenue", "Expenses", "Profit"]]
+            st.line_chart(chart_hist)
         
-        # Expenses breakdown
-        exp_df = pd.DataFrame([
-            {"Expense Category": "Staff Salaries", "Amount": total_payroll},
-            {"Expense Category": "Raw Materials", "Amount": fin["raw_material_expenses"]},
-            {"Expense Category": "Machinery Maintenance", "Amount": fin["machinery_expenses"]},
-            {"Expense Category": "Electricity & Utilities", "Amount": fin["utility_costs"]},
-            {"Expense Category": "General Overheads", "Amount": fin["other_overhead"]}
-        ])
-        fig_donut = px.pie(exp_df, names="Expense Category", values="Amount", title="Current Monthly Expenses Breakdown", hole=0.45)
-        f2.plotly_chart(fig_donut, use_container_width=True)
+        with f2:
+            st.markdown("**Monthly Expenses Breakdown**")
+            exp_df = pd.DataFrame({
+                "Category": ["Staff Salaries", "Raw Materials", "Machinery Maintenance", "Electricity & Utilities", "General Overheads"],
+                "Amount (₹)": [total_payroll, fin["raw_material_expenses"], fin["machinery_expenses"], fin["utility_costs"], fin["other_overhead"]]
+            }).set_index("Category")
+            st.bar_chart(exp_df)
 
     with tab_adjust:
         st.subheader("Edit Financial Parameters")
@@ -466,9 +446,9 @@ elif nav_choice == "⚙️ Machinery Health & Diagnostics":
                 st.rerun()
                 
         st.divider()
-        st.subheader("Machine Utilization Rates")
-        fig_u = px.bar(m_df, x="Name", y="Utilization_Pct", color="Status", title="Machinery Utilization (%)", text="Utilization_Pct")
-        st.plotly_chart(fig_u, use_container_width=True)
+        st.subheader("Machine Utilization Rates (%)")
+        util_chart_df = m_df.set_index("Name")[["Utilization_Pct"]]
+        st.bar_chart(util_chart_df)
 
     with tab_new_m:
         st.subheader("Add Equipment to Registry")
@@ -527,12 +507,9 @@ elif nav_choice == "📦 Stock & Inventory Tracker":
         st.subheader("Current Stock Table")
         st.dataframe(s_df, use_container_width=True, hide_index=True)
         
-        fig_st = px.bar(
-            s_df, x="Item_Name", y=["Quantity", "Min_Alert_Level"],
-            barmode="group", title="Current Stock vs Minimum Alert Level",
-            labels={"value": "Quantity Count", "variable": "Metric"}
-        )
-        st.plotly_chart(fig_st, use_container_width=True)
+        st.markdown("**Stock vs. Minimum Alert Level**")
+        stock_chart_df = s_df.set_index("Item_Name")[["Quantity", "Min_Alert_Level"]]
+        st.bar_chart(stock_chart_df)
 
     with tab_movement:
         st.subheader("Record Inward or Outward Stock Movement")
