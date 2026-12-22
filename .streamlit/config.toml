@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"                # Interactive buttons, active tabs, accents
+backgroundColor = "#F8FAFC"             # Main app background (soft slate white)
+secondaryBackgroundColor = "#FFFFFF"    # Cards, forms, input backgrounds
+textColor = "#0F172A"                   # Dark crisp text
+baseRadius = "0.6rem"                   # Rounded corners for inputs & widgets
+buttonRadius = "0.5rem"
+borderColor = "#E2E8F0"
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0F172A"             # Dark navy executive sidebar
+secondaryBackgroundColor = "#1E293B"
+textColor = "#F8FAFC"
+primaryColor = "#38BDF8"
