@@ -159,12 +159,27 @@ def init_session_state():
             st.session_state.staff_df = pd.read_csv(staff_path)
         else:
             st.session_state.staff_df = pd.DataFrame([
-                {"ID": "EMP-001", "Name": "Aarav Sharma", "Role": "Production Supervisor", "Department": "Manufacturing", "Contact": "+91-9876543210", "Base_Pay": 45000, "Status": "Active"},
-                {"ID": "EMP-002", "Name": "Priya Nair", "Role": "Quality Engineer", "Department": "Quality Assurance", "Contact": "+91-9876543211", "Base_Pay": 38000, "Status": "Active"},
-                {"ID": "EMP-003", "Name": "Rohan Gupta", "Role": "Machine Operator", "Department": "Assembly", "Contact": "+91-9876543212", "Base_Pay": 24000, "Status": "Active"},
-                {"ID": "EMP-004", "Name": "Kavita Rao", "Role": "Inventory Coordinator", "Department": "Logistics", "Contact": "+91-9876543213", "Base_Pay": 28000, "Status": "On Leave"}
+                {"ID": "EMP-001", "Name": "Arun Prakash", "Role": "Packaging Boxes Assembly", "Department": "Assembly", "Contact": "+91-", "Base_Pay": 25000.00, "Stock_Units": 120, "Status": "Active"},
+                {"ID": "EMP-002", "Name": "Divya Bharathi", "Role": "Quality Check & Dispatch", "Department": "Quality Assurance", "Contact": "+91-", "Base_Pay": 32000.00, "Stock_Units": 45, "Status": "Active"},
+                {"ID": "EMP-003", "Name": "Vigneshwaran", "Role": "Raw Material Procurement", "Department": "Logistics", "Contact": "+91-", "Base_Pay": 28000.00, "Stock_Units": 300, "Status": "Active"},
+                {"ID": "EMP-004", "Name": "Rohith", "Role": "Inventory Stock Audit", "Department": "Logistics", "Contact": "+91-", "Base_Pay": 22000.00, "Stock_Units": 85, "Status": "Active"},
+                {"ID": "EMP-005", "Name": "Karthik Raja", "Role": "Machine Maintenance", "Department": "Maintenance", "Contact": "+91-", "Base_Pay": 30000.00, "Stock_Units": 15, "Status": "Active"},
+                {"ID": "EMP-006", "Name": "Anitha Devi", "Role": "Client Order Processing", "Department": "Operations", "Contact": "+91-", "Base_Pay": 26000.00, "Stock_Units": 210, "Status": "Active"},
+                {"ID": "EMP-007", "Name": "Senthil Nathan", "Role": "Warehouse Loading", "Department": "Logistics", "Contact": "+91-", "Base_Pay": 18500.00, "Stock_Units": 500, "Status": "Active"},
+                {"ID": "EMP-008", "Name": "Pratibha", "Role": "GST Billing & Accounts", "Department": "Accounts", "Contact": "+91-", "Base_Pay": 35000.00, "Stock_Units": 0, "Status": "Active"},
+                {"ID": "EMP-009", "Name": "Tejashwini", "Role": "Supplier Coordination", "Department": "Logistics", "Contact": "+91-", "Base_Pay": 27500.00, "Stock_Units": 150, "Status": "Active"},
+                {"ID": "EMP-010", "Name": "Anushkumar", "Role": "Labeling & Barcoding", "Department": "Assembly", "Contact": "+91-", "Base_Pay": 19000.00, "Stock_Units": 420, "Status": "Active"},
+                {"ID": "EMP-011", "Name": "Suresh Babu", "Role": "Local Delivery Logistics", "Department": "Logistics", "Contact": "+91-", "Base_Pay": 21000.00, "Stock_Units": 60, "Status": "Active"},
+                {"ID": "EMP-012", "Name": "Kavitha Krishnan", "Role": "Vendor Payment Tracking", "Department": "Accounts", "Contact": "+91-", "Base_Pay": 31000.00, "Stock_Units": 0, "Status": "Active"},
+                {"ID": "EMP-013", "Name": "Manoj Kumar", "Role": "Fabric Cutting & Stitching", "Department": "Manufacturing", "Contact": "+91-", "Base_Pay": 23500.00, "Stock_Units": 180, "Status": "Active"},
+                {"ID": "EMP-014", "Name": "Deepa Sundaram", "Role": "Customer Support & Follow-up", "Department": "Operations", "Contact": "+91-", "Base_Pay": 24000.00, "Stock_Units": 95, "Status": "Active"},
+                {"ID": "EMP-015", "Name": "Ponsaravanaguru", "Role": "Cold Storage Monitoring", "Department": "Maintenance", "Contact": "+91-", "Base_Pay": 26500.00, "Stock_Units": 40, "Status": "Active"},
+                {"ID": "EMP-016", "Name": "Nandhini", "Role": "E-commerce Listing Update", "Department": "Operations", "Contact": "+91-", "Base_Pay": 25500.00, "Stock_Units": 110, "Status": "Active"},
+                {"ID": "EMP-017", "Name": "Balaji", "Role": "Scrap & Waste Management", "Department": "Maintenance", "Contact": "+91-", "Base_Pay": 17500.00, "Stock_Units": 25, "Status": "Active"},
+                {"ID": "EMP-018", "Name": "Ruban", "Role": "Sample Kit Preparation", "Department": "Assembly", "Contact": "+91-", "Base_Pay": 20500.00, "Stock_Units": 75, "Status": "Active"},
+                {"ID": "EMP-019", "Name": "Gokulnath", "Role": "Bulk Order Dispatch", "Department": "Quality Assurance", "Contact": "+91-", "Base_Pay": 29000.00, "Stock_Units": 12, "Status": "Active"},
+                {"ID": "EMP-020", "Name": "Swathi", "Role": "Safety & Compliance Check", "Department": "Quality Assurance", "Contact": "+91-", "Base_Pay": 33000.00, "Stock_Units": 5, "Status": "Active"},
             ])
-
     # Tasks
     tasks_path = os.path.join(DATA_DIR, "tasks.csv")
     if "tasks_df" not in st.session_state:
@@ -185,10 +200,26 @@ def init_session_state():
                 st.session_state.payroll_adjustments = json.load(f)
         else:
             st.session_state.payroll_adjustments = {
-                "EMP-001": {"Bonus": 3000, "Deductions": 1500},
-                "EMP-002": {"Bonus": 2000, "Deductions": 1000},
-                "EMP-003": {"Bonus": 1500, "Deductions": 500},
-                "EMP-004": {"Bonus": 0, "Deductions": 0}
+                "EMP-001": {"Bonus": 1500.00, "Deductions": 0.0},
+                "EMP-002": {"Bonus": 2500.00, "Deductions": 0.0},
+                "EMP-003": {"Bonus": 0.00, "Deductions": 0.0},
+                "EMP-004": {"Bonus": 1000.00, "Deductions": 0.0},
+                "EMP-005": {"Bonus": 2000.00, "Deductions": 0.0},
+                "EMP-006": {"Bonus": 1800.00, "Deductions": 0.0},
+                "EMP-007": {"Bonus": 500.00, "Deductions": 0.0},
+                "EMP-008": {"Bonus": 3000.00, "Deductions": 0.0},
+                "EMP-009": {"Bonus": 1200.00, "Deductions": 0.0},
+                "EMP-010": {"Bonus": 800.00, "Deductions": 0.0},
+                "EMP-011": {"Bonus": 1000.00, "Deductions": 0.0},
+                "EMP-012": {"Bonus": 2200.00, "Deductions": 0.0},
+                "EMP-013": {"Bonus": 1500.00, "Deductions": 0.0},
+                "EMP-014": {"Bonus": 0.00, "Deductions": 0.0},
+                "EMP-015": {"Bonus": 1750.00, "Deductions": 0.0},
+                "EMP-016": {"Bonus": 1250.00, "Deductions": 0.0},
+                "EMP-017": {"Bonus": 500.00, "Deductions": 0.0},
+                "EMP-018": {"Bonus": 900.00, "Deductions": 0.0},
+                "EMP-019": {"Bonus": 2100.00, "Deductions": 0.0},
+                "EMP-020": {"Bonus": 2800.00, "Deductions": 0.0},
             }
 
     # Finances
