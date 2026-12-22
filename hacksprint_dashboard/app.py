@@ -16,25 +16,82 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .metric-card {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
+    /* Clean page spacing */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* Modern elevated KPI Metric Cards */
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 4px solid #2563EB;
         border-radius: 10px;
-        padding: 16px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        padding: 16px 20px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .status-badge {
-        padding: 4px 8px;
-        border-radius: 6px;
+    div[data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    }
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.85rem;
         font-weight: 600;
-        font-size: 12px;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
     }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    /* Pill-style Tabs */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 12px;
+        gap: 8px;
+        background-color: #E2E8F0;
+        padding: 5px;
+        border-radius: 10px;
     }
     .stTabs [data-baseweb="tab"] {
-        padding: 8px 16px;
-        border-radius: 6px;
+        padding: 8px 18px;
+        border-radius: 7px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #FFFFFF !important;
+        color: #2563EB !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Rounded Buttons with subtle hover */
+    .stButton > button, .stFormSubmitButton > button {
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 0.5rem 1.2rem;
+        transition: all 0.2s ease;
+    }
+    .stButton > button:hover, .stFormSubmitButton > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Crisp Table & Form Containers */
+    div[data-testid="stForm"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    div[data-testid="stDataFrame"] {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #E2E8F0;
     }
 </style>
 """, unsafe_allow_html=True)
