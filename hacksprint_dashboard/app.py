@@ -495,8 +495,8 @@ elif nav_choice == "💰 Financials & Salary Roll-up":
                     cur_b = st.session_state.payroll_adjustments.get(emp_id, {}).get("Bonus", 0)
                     cur_d = st.session_state.payroll_adjustments.get(emp_id, {}).get("Deductions", 0)
                     
-                    new_b = a2.number_input("Bonus / Overtime Amount (₹)", value=cur_b, step=500)
-                    new_d = a3.number_input("Deductions / Advance (₹)", value=cur_d, step=500)
+                    new_b = a2.number_input("Bonus / Overtime Amount (₹)", value=float(cur_b), step=500.0)
+                    new_d = a3.number_input("Deductions / Advance (₹)", value=float(cur_d), step=500.0)
                     
                     if st.form_submit_button("Update Salary Calculation"):
                         st.session_state.payroll_adjustments[emp_id] = {"Bonus": new_b, "Deductions": new_d}
