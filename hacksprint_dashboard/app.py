@@ -606,10 +606,14 @@ if st.button("🚀 Process Scan", type="primary"):
         mode = data.get("mode", "").upper()
         uid = data.get("uid", "").strip()
         time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        try:
+        data = json.loads(raw_payload.strip())
+        mode = data.get("mode", "").upper()
+        uid = data.get("uid", "").strip()
+        time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-       if mode == "ATTENDANCE":
-           if "staff_df" in st.session_state:
-                # Match IDs cleanly (ignores accidental spaces or uppercase/lowercase mismatch)
+        if mode == "ATTENDANCE":
+            if "staff_df" in st.session_state:
                 df = st.session_state.staff_df
                 df["ID"] = df["ID"].astype(str).str.strip()
                 clean_uid = uid.strip()
@@ -618,7 +622,6 @@ if st.button("🚀 Process Scan", type="primary"):
 
                 if matches:
                     idx = matches[0]
-                    # Option A: Always mark scanned person as Active (does NOT put others on leave)
                     df.at[idx, "Status"] = "Active"
                     st.session_state.staff_df = df
                     df.to_csv("staff.csv", index=False)
