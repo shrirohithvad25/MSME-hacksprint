@@ -607,17 +607,26 @@ if st.button("🚀 Process Scan", type="primary"):
         uid = data.get("uid", "").strip()
         time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        if mode == "ATTENDANCE":
-            if "staff_df" in st.session_state and uid in st.session_state.staff_df["ID"].values:
-                idx = st.session_state.staff_df.index[st.session_state.staff_df["ID"] == uid][0]
-                old_status = st.session_state.staff_df.at[idx, "Status"]
-                new_status = "Active" if old_status == "On Leave" else "On Leave"
-                st.session_state.staff_df.at[idx, "Status"] = new_status
-                st.session_state.staff_df.to_csv("staff.csv", index=False)
-                msg = f"Staff {uid} updated to {new_status}"
-            else:
-                msg = f"Attendance scan logged for {uid} (not found in staff_df)"
+       if mode == "ATTENDANCE":
+            if "staff_df" in st.session_state:
+                # Match IDs cleanly (ignores accidental spaces or uppercase/lowercase mismatch)
+                df = st.session_state.staff_df
+                df["ID"] = df["ID"].astype(str).str.strip()
+                clean_uid = uid.strip()
 
+                matches = df.index[df["ID"].str.upper() == clean_uid.upper()].tolist()
+
+                if matches:
+                    idx = matches[0]
+                    # Option A: Always mark scanned person as Active (does NOT put others on leave)
+                    df.at[idx, "Status"] = "Active"
+                    st.session_state.staff_df = df
+                    df.to_csv("staff.csv", index=False)
+                    msg = f"Staff {clean_uid} marked as Active"
+                else:
+                    msg = f"ID '{clean_uid}' not found in staff_df"
+            else:
+                msg = f"Attendance scan logged for {uid} (staff_df not loaded)"
         elif mode == "STOCK":
             msg = f"Stock scan logged for {uid}"
 
