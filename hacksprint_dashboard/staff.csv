@@ -1,0 +1,5 @@
+ID,Name,Role,Department,Contact,Base_Pay,Status
+EMP-001,Aarav Sharma,Production Supervisor,Manufacturing,+91-9876543210,45000,On Leave
+EMP-002,Priya Nair,Quality Engineer,Quality Assurance,+91-9876543211,38000,Active
+EMP-003,Rohan Gupta,Machine Operator,Assembly,+91-9876543212,24000,Active
+EMP-004,Kavita Rao,Inventory Coordinator,Logistics,+91-9876543213,28000,On Leave
