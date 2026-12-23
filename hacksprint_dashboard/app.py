@@ -608,7 +608,7 @@ if st.button("🚀 Process Scan", type="primary"):
         time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
        if mode == "ATTENDANCE":
-            if "staff_df" in st.session_state:
+           if "staff_df" in st.session_state:
                 # Match IDs cleanly (ignores accidental spaces or uppercase/lowercase mismatch)
                 df = st.session_state.staff_df
                 df["ID"] = df["ID"].astype(str).str.strip()
