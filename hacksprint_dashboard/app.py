@@ -606,18 +606,12 @@ if st.button("🚀 Process Scan", type="primary"):
         mode = data.get("mode", "").upper()
         uid = data.get("uid", "").strip()
         time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        try:
-        data = json.loads(raw_payload.strip())
-        mode = data.get("mode", "").upper()
-        uid = data.get("uid", "").strip()
-        time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         if mode == "ATTENDANCE":
             if "staff_df" in st.session_state:
                 df = st.session_state.staff_df
                 df["ID"] = df["ID"].astype(str).str.strip()
                 clean_uid = uid.strip()
-
                 matches = df.index[df["ID"].str.upper() == clean_uid.upper()].tolist()
 
                 if matches:
@@ -630,6 +624,7 @@ if st.button("🚀 Process Scan", type="primary"):
                     msg = f"ID '{clean_uid}' not found in staff_df"
             else:
                 msg = f"Attendance scan logged for {uid} (staff_df not loaded)"
+
         elif mode == "STOCK":
             msg = f"Stock scan logged for {uid}"
 
@@ -639,7 +634,7 @@ if st.button("🚀 Process Scan", type="primary"):
         else:
             msg = f"Unknown mode: {mode}"
 
-        st.session_state.scan_log.insert(0, {
+        st.session_state.setdefault("scan_log", []).insert(0, {
             "Time": time_now,
             "Mode": mode,
             "UID": uid,
